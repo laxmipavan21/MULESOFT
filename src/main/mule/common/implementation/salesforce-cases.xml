@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<sub-flow name="salesforce-casesSub_Flow" doc:id="0ab81dbb-f504-4181-8073-a13240558f24" >
+		<logger level="TRACE" doc:name="Before Upsert  Account Info" doc:id="4fd0d8aa-026e-47c8-b408-41d7505c4a4b" message='#["Start Upserting Account"]'/>
+		<ee:transform doc:name="Transform Message" doc:id="5cf19360-4398-4ee4-9649-9e6a2a1b286f" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+[
+    {
+        External_id__c: payload.External_id__c,
+        Subject: payload.Subject,
+        Description: payload.Description,
+        Status: payload.Status,
+        Priority: payload.Priority,
+        Origin: payload.Origin
+    }
+]
+]]></ee:set-payload>
+				<ee:set-attributes ><![CDATA[%dw 2.0
+output application/java
+---
+{
+}]]></ee:set-attributes>
+			</ee:message>
+		</ee:transform>
+		<logger level="DEBUG" doc:name="Before Upsert  Account Debug" doc:id="52ecaf0d-3ea7-4bee-bb1d-ecce43d65d83" message="Before Request:#[vars.sfAccountReq]"/>
+		<salesforce:upsert doc:name=" Case Upsert" doc:id="4a196bbf-c192-4d68-9b3f-e0ed6e2d5831" config-ref="Salesforce_Config" externalIdFieldName="External_id__c" objectType="Case">
+		</salesforce:upsert>
+		<logger level="INFO" doc:name="After Upsert  Account Debug" doc:id="27330bac-65f5-473e-ab3d-61f40b7df9f6" />
+		<choice doc:name="Choice" doc:id="07fc1ddc-d093-4ed8-8b55-bec534eb6ebe">
+			<when expression="#[%dw 2.0&#10;output application/json&#10;---&#10;(payload.successful == true) default false]">
+				<ee:transform doc:name="Case Upsert Response" doc:id="f9bd65c0-91e4-4b3d-a7b9-30ef21c3fce6" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "success": true,
+  "httpStatus": 200,
+  "httpReason": "Ok",
+  "apiName": p("api.name"),
+  "correlationId": correlationId,
+  "input": vars.orignalPayload.number,
+  "response": payload
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<raise-error doc:name="Raising Non 200 Error" doc:id="84f265a4-a5f3-48d6-a487-9d89f844c5e3" description="#[payload.items[0].statusCode]" type="SF:ERROR"/>
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="After Upsert Account" doc:id="8a1026dd-c2d4-409f-96e7-d542a05bfc1e" message="#[payload]"/>
+	</sub-flow>
+</mule>

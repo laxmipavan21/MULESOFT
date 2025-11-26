@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<configuration-properties doc:name="Configuration properties" doc:id="8c92afd5-8046-4982-ad49-41ea70579f44" file="properties\config-${env}.yaml" />
+	<global-property doc:name="Global Property" doc:id="e7e27d4e-421e-4db4-a107-490ed8f516b0" name="env" value="dev" />
+	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="241f8599-a833-4f29-9c9e-22a59cabae66" >
+		<salesforce:basic-connection username="${sf.username}" password="${sf.password}" securityToken="${sf.securityToken}" url="${sf.url}" />
+	</salesforce:sfdc-config>
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="902d26e1-27e2-4ebd-aa39-becfe2433abd" >
+		<http:listener-connection host="${http.host}" port="${http.port}" />
+	</http:listener-config>
+</mule>

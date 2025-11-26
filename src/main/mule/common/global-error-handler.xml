@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="global-error-handler" doc:id="5dc42dc7-20c4-49e2-ac39-4d01f80ad09e">
+    <on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate">
+        <!-- Log the error -->
+        <logger level="INFO" doc:name="Logger" message="#[error]"/>
+
+        <!-- Transform Message: Create JSON payload -->
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: error.description default "Unknown error",
+    status: attributes.httpStatus default 500,
+    errorType: error.errorType
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+
+        <!-- Set HTTP status variable -->
+        <set-variable value="#[attributes.httpStatus default 500]" doc:name="Set httpStatus" variableName="httpStatus"/>
+
+        <!-- Optional logger to see final payload -->
+        <logger level="INFO" doc:name="Logger" message="#[payload]"/>
+    </on-error-propagate>
+</error-handler>
+	
+</mule>

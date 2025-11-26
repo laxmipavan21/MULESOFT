@@ -1,0 +1,9 @@
+http:
+  host: "0.0.0.0"
+  port: "8082"
+  basepath: "/cases"
+ # Salesforce connection properties
+sf.username: "praneethmukkera.m-undd@force.com"
+sf.password: "Praneeth@2001"
+sf.securityToken: "qX2WskExEjUg4KBUPtzm3YjG"
+sf.url: "https://login.salesforce.com/services/Soap/u/56.0"

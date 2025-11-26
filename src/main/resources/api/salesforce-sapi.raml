@@ -1,0 +1,27 @@
+#%RAML 1.0
+title: Salesforce Cases SAPI
+version: v1
+baseUri: http://localhost:8081/api
+mediaType: application/json
+
+/cases:
+  put:
+    description: Create or update a Salesforce Case.
+    body:
+      application/json:
+        example: |
+          {
+            "number": "00001023",
+            "subject": "Login issue",
+            "status": "Open",
+            "priority": "High"
+          }
+    responses:
+      200:
+        body:
+          application/json:
+            example: |
+              {
+                "caseNumber": "00001023",
+                "status": "Upserted Successfully"
+              }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <apikit:config name="salesforce-api-config" api="resource::a7b19538-c73f-4ed1-82f8-80675e132ff1:salesforce-api:1.0.1:raml:zip:salesforce-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" parser="RAML">
+		<apikit:flow-mappings >
+			<apikit:flow-mapping resource="/cases" action="put" content-type="application/json" flow-ref="put:\cases:application\json:salesforce-api-config" />
+		</apikit:flow-mappings>
+	</apikit:config>
+	<flow name="salesforce-api-main">
+        <http:listener path="/cases" config-ref="HTTP_Listener_config">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="salesforce-api-config" />
+		<error-handler ref="global-error-handler" />
+    </flow>
+    <flow name="put:\cases:application\json:salesforce-api-config">
+		<logger level="INFO" doc:name="Logger" doc:id="ed120e53-b9fd-48d3-b4bf-4fde877d8e07" message='#["application/json"]'/>
+		<flow-ref doc:name="Flow Reference" doc:id="b4fcddfe-3ab9-4dea-9a69-f6c487c88135" name="salesforce-casesSub_Flow"/>
+		<logger level="INFO" doc:name="Logger" doc:id="8bf0d07e-4906-4cba-b532-8257baed2bcb" message="#[payload]"/>
+    </flow>
+</mule>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="new-test-suite.xml" />
+	<munit:test name="new-test-suite:Testsalesforce-casesSub_Flow" doc:id="a6d903cb-5161-4967-bbad-d83453bcc800" expectedErrorType="SF:ERROR" expectedErrorDescription="#[payload.items[0].statusCode]">
+		<munit:enable-flow-sources >
+			<munit:enable-flow-source value="salesforce-casesSub_Flow" />
+		</munit:enable-flow-sources>
+		<munit:execution >
+			<munit:set-null-payload doc:name="Set null payload" doc:id="a5164310-9efe-4680-9f8b-003589e971a8" />
+			<flow-ref doc:name="salesforce-casesSub_Flow" doc:id="ed3b9c3f-ef6c-4c83-9664-7753fa79a419" name="salesforce-casesSub_Flow"/>
+		</munit:execution>
+		<munit:validation>
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="856ffd15-7a55-43f7-bb38-7caefccfbac0" expected='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;  "success": true,&#10;  "httpStatus": 200,&#10;  "httpReason": "Ok",&#10;  "apiName": p("api.name"),&#10;  "correlationId": correlationId,&#10;  "input": vars.orignalPayload.number,&#10;  "response": payload&#10;}]' actual='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;  "success": true,&#10;  "httpStatus": 200,&#10;  "httpReason": "Ok",&#10;  "apiName": p("api.name"),&#10;  "correlationId": correlationId,&#10;  "input": vars.orignalPayload.number,&#10;  "response": payload&#10;}]'/>
+		</munit:validation>
+	</munit:test>
+
+
+</mule>
